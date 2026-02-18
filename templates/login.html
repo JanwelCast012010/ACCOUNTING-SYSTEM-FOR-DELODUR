@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting Suite – Sign In</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --login-bg-start: #0f172a;
+            --login-bg-end: #1e293b;
+            --login-card-bg: rgba(255, 255, 255, 0.98);
+            --login-card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            --login-accent: #3b82f6;
+            --login-accent-hover: #2563eb;
+            --login-text: #1e293b;
+            --login-text-muted: #64748b;
+            --login-border: #e2e8f0;
+            --login-input-bg: #f8fafc;
+            --login-error-bg: #fef2f2;
+            --login-error-text: #b91c1c;
+            --login-success-bg: #f0fdf4;
+            --login-success-text: #15803d;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated gradient background */
+        .login-bg {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, var(--login-bg-start) 0%, var(--login-bg-end) 50%, #0f172a 100%);
+            z-index: 0;
+        }
+
+        .login-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 50%, rgba(99, 102, 241, 0.08), transparent),
+                radial-gradient(ellipse 60% 40% at 0% 80%, rgba(59, 130, 246, 0.06), transparent);
+            animation: bgPulse 8s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        /* Subtle grid overlay */
+        .login-bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            z-index: 0;
+        }
+
+        /* Floating orbs */
+        .login-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: orbFloat 12s ease-in-out infinite;
+        }
+        .login-orb-1 { width: 280px; height: 280px; background: #3b82f6; top: -10%; right: -5%; animation-delay: 0s; }
+        .login-orb-2 { width: 200px; height: 200px; background: #6366f1; bottom: 10%; left: -5%; animation-delay: -4s; }
+        .login-orb-3 { width: 160px; height: 160px; background: #0ea5e9; top: 50%; left: 30%; animation-delay: -8s; }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(20px, -30px) scale(1.05); }
+            66% { transform: translate(-15px, 20px) scale(0.95); }
+        }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 920px;
+            padding: 24px;
+        }
+
+        .login-container {
+            display: flex;
+            flex-direction: row;
+            min-height: 520px;
+            background: var(--login-card-bg);
+            border-radius: 24px;
+            box-shadow: var(--login-card-shadow), 0 0 0 1px rgba(59, 130, 246, 0.06);
+            animation: cardEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0;
+            transform: translateY(24px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.4s ease, transform 0.4s ease;
+        }
+
+        .login-container:hover {
+            box-shadow: 0 32px 60px -16px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(59, 130, 246, 0.1);
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--login-accent), #6366f1, #0ea5e9);
+            background-size: 200% 100%;
+            opacity: 0.9;
+            z-index: 1;
+            animation: accentShimmer 4s ease-in-out infinite;
+        }
+
+        @keyframes accentShimmer {
+            0%, 100% { background-position: 0% 0; }
+            50% { background-position: 100% 0; }
+        }
+
+        /* Left panel – graphics */
+        .login-graphics {
+            width: 42%;
+            min-width: 280px;
+            background: linear-gradient(165deg, #1e3a5f 0%, #1e293b 40%, #0f172a 100%);
+            padding: 48px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .login-graphics::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.2) 0%, transparent 45%),
+                radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 45%);
+            pointer-events: none;
+        }
+
+        .graphics-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .graphics-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .graphics-tagline {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.65);
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        .graphics-visuals {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .graphic-item {
+            width: 72px;
+            height: 72px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 28px;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .graphic-item i {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .graphic-item:hover {
+            transform: translateY(-6px) scale(1.08);
+            background: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.4);
+        }
+
+        .graphic-item:hover i {
+            transform: scale(1.15);
+        }
+
+        .graphic-item.i-chart:hover { box-shadow: 0 12px 28px -8px rgba(96, 165, 250, 0.5); }
+        .graphic-item.i-ledger:hover { box-shadow: 0 12px 28px -8px rgba(167, 139, 250, 0.5); }
+        .graphic-item.i-calc:hover { box-shadow: 0 12px 28px -8px rgba(52, 211, 153, 0.5); }
+        .graphic-item.i-coins:hover { box-shadow: 0 12px 28px -8px rgba(251, 191, 36, 0.5); }
+        .graphic-item.i-file:hover { box-shadow: 0 12px 28px -8px rgba(56, 189, 248, 0.5); }
+
+        .graphic-item.i-chart { color: #60a5fa; }
+        .graphic-item.i-ledger { color: #a78bfa; }
+        .graphic-item.i-calc { color: #34d399; }
+        .graphic-item.i-coins { color: #fbbf24; }
+        .graphic-item.i-file { color: #38bdf8; }
+
+        .graphics-decoration {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .graphics-decoration.d1 { width: 120px; height: 120px; top: 15%; right: -20px; }
+        .graphics-decoration.d2 { width: 80px; height: 80px; bottom: 25%; left: -15px; }
+        .graphics-decoration.d3 { width: 200px; height: 200px; bottom: -40px; right: -40px; opacity: 0.5; }
+
+        /* Right panel – form */
+        .login-form-panel {
+            flex: 1;
+            padding: 48px 44px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        @keyframes cardEnter {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .company-logo {
+            margin-bottom: 36px;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--login-accent), #6366f1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.4);
+            animation: iconReveal 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, logoFloat 3s ease-in-out 1s infinite;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        @keyframes iconReveal {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-4px) scale(1); }
+        }
+
+        .company-name {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--login-text);
+            margin-bottom: 4px;
+            letter-spacing: 1.5px;
+            animation: textReveal 0.5s 0.3s forwards;
+            opacity: 0;
+        }
+
+        .company-subtitle {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--login-text-muted);
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            animation: textReveal 0.5s 0.4s forwards;
+            opacity: 0;
+        }
+
+        .company-credit {
+            font-size: 11px;
+            color: var(--login-text-muted);
+            margin-top: 14px;
+            letter-spacing: 0.5px;
+            animation: textReveal 0.5s 0.5s forwards;
+            opacity: 0;
+            transition: color 0.2s ease;
+        }
+
+        .company-credit span {
+            color: var(--login-accent);
+            font-weight: 600;
+            transition: color 0.2s ease, transform 0.2s ease;
+            display: inline-block;
+        }
+
+        .company-credit:hover span {
+            color: #2563eb;
+        }
+
+        .title-accent {
+            display: block;
+            width: 48px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--login-accent), #6366f1);
+            border-radius: 2px;
+            margin: 18px auto 0;
+            animation: textReveal 0.5s 0.45s forwards;
+            opacity: 0;
+        }
+
+        @keyframes textReveal {
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--login-text);
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--login-text-muted);
+            font-size: 15px;
+            transition: color 0.2s;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            border: 2px solid var(--login-border);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+            background: var(--login-input-bg);
+        }
+
+        .form-input::placeholder {
+            color: var(--login-text-muted);
+        }
+
+        .input-wrap:hover .form-input {
+            border-color: #cbd5e1;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--login-accent);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .form-input:focus + i,
+        .input-wrap:focus-within i {
+            color: var(--login-accent);
+        }
+
+        /* Fix icon focus (icon is before input in DOM, so we use focus-within on wrap) */
+        .input-wrap i.fa-user { pointer-events: none; }
+        .input-wrap i.fa-lock { pointer-events: none; }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, var(--login-accent), #2563eb);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-btn .fa-arrow-right-to-bracket {
+            transition: transform 0.25s ease;
+        }
+
+        .login-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 32px -8px rgba(59, 130, 246, 0.5);
+        }
+
+        .login-btn:hover:not(:disabled) .fa-arrow-right-to-bracket {
+            transform: translateX(4px);
+        }
+
+        .login-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .login-btn:active:not(:disabled) .fa-arrow-right-to-bracket {
+            transform: translateX(0);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            background: var(--login-error-bg);
+            color: var(--login-error-text);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            text-align: left;
+            border: 1px solid #fecaca;
+            animation: shake 0.4s ease;
+        }
+
+        .success-message {
+            background: var(--login-success-bg);
+            color: var(--login-success-text);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            border: 1px solid #bbf7d0;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        .loading {
+            display: none;
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--login-text-muted);
+        }
+
+        .loading-spinner {
+            border: 2px solid var(--login-border);
+            border-top-color: var(--login-accent);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Minimal security footer */
+        .login-footer {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--login-border);
+        }
+
+        .security-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            font-size: 11px;
+            color: var(--login-text-muted);
+        }
+
+        .security-badges span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .security-badges span:hover {
+            transform: scale(1.05);
+            color: var(--login-text);
+        }
+
+        .security-badges i {
+            color: var(--login-accent);
+            font-size: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .security-badges span:hover i {
+            transform: scale(1.15);
+        }
+
+        /* Collapsible demo credentials – low profile */
+        .demo-toggle {
+            margin-top: 16px;
+            font-size: 12px;
+        }
+
+        .demo-toggle-btn {
+            background: none;
+            border: none;
+            color: var(--login-text-muted);
+            cursor: pointer;
+            padding: 6px 10px;
+            margin: -6px -10px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 8px;
+            transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+        }
+
+        .demo-toggle-btn:hover {
+            color: var(--login-accent);
+            background: rgba(59, 130, 246, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .demo-toggle-btn i {
+            font-size: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .demo-toggle.open .demo-toggle-btn i {
+            transform: rotate(180deg);
+        }
+
+        .demo-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            text-align: left;
+        }
+
+        .demo-toggle.open .demo-content {
+            max-height: 200px;
+        }
+
+        .demo-content-inner {
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: var(--login-input-bg);
+            border-radius: 10px;
+            border: 1px solid var(--login-border);
+            font-size: 12px;
+            color: var(--login-text-muted);
+        }
+
+        .demo-content-inner strong {
+            color: var(--login-text);
+        }
+
+        .demo-content-inner code {
+            background: rgba(0,0,0,0.06);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .demo-content-inner small {
+            display: block;
+            margin-top: 8px;
+            color: var(--login-text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .login-wrapper { max-width: 100%; }
+            .login-container { flex-direction: column; min-height: auto; }
+            .login-graphics {
+                width: 100%;
+                min-height: 200px;
+                padding: 28px 24px;
+            }
+            .graphics-content { width: 100%; }
+            .graphics-tagline { margin-bottom: 20px; }
+            .graphics-visuals { justify-content: center; gap: 14px; }
+            .graphic-item { width: 52px; height: 52px; font-size: 20px; }
+            .login-form-panel { padding: 36px 24px 32px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-bg">
+        <div class="login-bg-grid"></div>
+        <div class="login-orb login-orb-1"></div>
+        <div class="login-orb login-orb-2"></div>
+        <div class="login-orb login-orb-3"></div>
+    </div>
+
+    <div class="login-wrapper">
+        <div class="login-container">
+            <aside class="login-graphics">
+                <span class="graphics-decoration d1"></span>
+                <span class="graphics-decoration d2"></span>
+                <span class="graphics-decoration d3"></span>
+                <div class="graphics-content">
+                    <h2 class="graphics-title">Manage with clarity</h2>
+                    <p class="graphics-tagline">Reports, ledgers, and books in one place.</p>
+                    <div class="graphics-visuals">
+                        <div class="graphic-item i-chart" title="Reports"><i class="fa-solid fa-chart-pie"></i></div>
+                        <div class="graphic-item i-ledger" title="Ledger"><i class="fa-solid fa-book"></i></div>
+                        <div class="graphic-item i-calc" title="Calculator"><i class="fa-solid fa-calculator"></i></div>
+                        <div class="graphic-item i-coins" title="Finance"><i class="fa-solid fa-coins"></i></div>
+                        <div class="graphic-item i-file" title="Documents"><i class="fa-solid fa-file-invoice"></i></div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="login-form-panel">
+                <div class="company-logo">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <div class="company-name">ACCOUNTING</div>
+                    <div class="company-subtitle">Suite</div>
+                    <span class="title-accent"></span>
+                    <p class="company-credit">Developed by: <span>Jnwl</span></p>
+                </div>
+
+                <div id="error-message" class="error-message"></div>
+                <div id="success-message" class="success-message"></div>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-wrap">
+                            <input type="text" id="username" name="username" class="form-input" required autocomplete="username" placeholder="Enter your username">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="password" name="password" class="form-input" required autocomplete="current-password" placeholder="Enter your password">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="login-btn" class="login-btn">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        Sign In
+                    </button>
+
+                    <div id="loading" class="loading">
+                        <span class="loading-spinner"></span>
+                        Authenticating…
+                    </div>
+                </form>
+
+                <footer class="login-footer">
+                    <div class="security-badges">
+                        <span><i class="fa-solid fa-lock"></i> Secure sign-in</span>
+                        <span><i class="fa-solid fa-shield-halved"></i> Session protected</span>
+                    </div>
+
+                    <div class="demo-toggle" id="demo-toggle">
+                        <button type="button" class="demo-toggle-btn" id="demo-toggle-btn" aria-expanded="false">
+                            <i class="fa-solid fa-chevron-down"></i>
+                            Demo access
+                        </button>
+                        <div class="demo-content" id="demo-content">
+                            <div class="demo-content-inner">
+                                <strong>MANAGER</strong> — <code>manager</code> / <code>manager123</code><br>
+                                <strong>ACCOUNTING</strong> — <code>accounting</code> / <code>accounting123</code>
+                                <small>Change passwords after first login.</small>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            var username = document.getElementById('username').value;
+            var password = document.getElementById('password').value;
+            var loginBtn = document.getElementById('login-btn');
+            var loading = document.getElementById('loading');
+            var errorMessage = document.getElementById('error-message');
+            var successMessage = document.getElementById('success-message');
+
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+
+            loginBtn.disabled = true;
+            loading.style.display = 'block';
+
+            try {
+                var response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, password: password })
+                });
+
+                var data = await response.json();
+
+                if (response.ok) {
+                    successMessage.textContent = 'Login successful. Redirecting…';
+                    successMessage.style.display = 'block';
+                    setTimeout(function() {
+                        window.location.href = '/';
+                    }, 1000);
+                } else {
+                    errorMessage.textContent = data.error || 'Login failed';
+                    errorMessage.style.display = 'block';
+                }
+            } catch (err) {
+                errorMessage.textContent = 'Network error. Please try again.';
+                errorMessage.style.display = 'block';
+            } finally {
+                loginBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+        var demoToggle = document.getElementById('demo-toggle');
+        var demoBtn = document.getElementById('demo-toggle-btn');
+        if (demoToggle && demoBtn) {
+            demoBtn.addEventListener('click', function() {
+                demoToggle.classList.toggle('open');
+                demoBtn.setAttribute('aria-expanded', demoToggle.classList.contains('open'));
+            });
+        }
+
+        document.getElementById('username').focus();
+    </script>
+</body>
+</html>

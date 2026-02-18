@@ -1,0 +1,36 @@
+# DELODUR CORPORATION Accounting System - Backup Service
+FROM python:3.11-slim
+
+# Install system dependencies
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        mysql-client \
+        cron \
+        tar \
+        gzip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set work directory
+WORKDIR /app
+
+# Copy requirements and install Python dependencies
+COPY requirements_production.txt .
+RUN pip install --no-cache-dir python-dotenv schedule
+
+# Copy backup scripts
+COPY backup_system.py .
+COPY config.py .
+
+# Create backup directory
+RUN mkdir -p /app/backups
+
+# Create cron job for backups
+RUN echo "0 2 * * * cd /app && python backup_system.py backup >> /var/log/backup.log 2>&1" | crontab -
+
+# Create non-root user
+RUN adduser --disabled-password --gecos '' backupuser \
+    && chown -R backupuser:backupuser /app
+USER backupuser
+
+# Start cron daemon
+CMD ["python", "backup_system.py"]
